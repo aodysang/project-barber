@@ -88,13 +88,6 @@ export default function TryPage() {
           <div className="rounded-[26px] sm:rounded-[32px] border border-[#E6C9A2]/20 bg-[#211A16]/90 backdrop-blur-md p-6 sm:p-10 lg:p-14 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
             {/* Header Section */}
             <header className="mb-9 sm:mb-12 text-center max-w-2xl mx-auto">
-              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#E6C9A2]/30 bg-[#1A1512]/80 mb-4">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E6C9A2]" />
-                <span className="font-mono text-[10px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#E6C9A2]">
-                  VEERA BARBER · AI STUDIO
-                </span>
-              </div>
-
               <h1 className="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-[#F7F1E8] leading-[1.12]">
                 AI <span className="text-[#E6C9A2]">ลองทรง</span>
               </h1>
@@ -103,19 +96,6 @@ export default function TryPage() {
                 สแกนโครงหน้าและจำลองทรงผมชายสไตล์เอเชียบนใบหน้าจริงของคุณ
                 ช่วยให้ตัดสินใจได้มั่นใจก่อนเดินเข้าร้าน
               </p>
-
-              {/* Feature Pills */}
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs text-[#EFE3D3]/80">
-                <span className="px-3 py-1 rounded-full bg-[#2A221C] border border-[#E6C9A2]/15">
-                  ✦ วิเคราะห์โครงหน้าอัตโนมัติ
-                </span>
-                <span className="px-3 py-1 rounded-full bg-[#2A221C] border border-[#E6C9A2]/15">
-                  ✦ ทรงผมยอดฮิตสไตล์เอเชีย
-                </span>
-                <span className="px-3 py-1 rounded-full bg-[#2A221C] border border-[#E6C9A2]/15">
-                  ✦ เห็นภาพจริงก่อนตัด
-                </span>
-              </div>
             </header>
 
             {/* 3 Steps Editorial Cards */}
