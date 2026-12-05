@@ -11,59 +11,75 @@ export default function Barbers() {
   );
 
   return (
-    <section id="barbers" className="scroll-mt-20 bg-(--color-mist) text-night py-28">
-      <div className="max-w-[1200px] mx-auto px-6">
-        {/* Header row: same style as services */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+    <section
+      id="barbers"
+      className="scroll-mt-16 lg:scroll-mt-20 bg-(--color-mist) text-night py-16 md:py-28 overflow-hidden"
+    >
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+        {/* Header row */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 md:mb-12">
           <div className="text-left">
-            <p className="eyebrow font-mono text-neutral-400 mb-2">
+            <p className="eyebrow font-mono text-xs sm:text-sm text-neutral-400 mb-1.5">
               Professional Barbers
             </p>
-            <h2 className="text-5xl font-semibold leading-[1.1] text-night">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold leading-[1.15] text-night">
               ช่างของเรา
             </h2>
+            <p className="md:hidden text-xs text-neutral-500 mt-1.5">
+              ปัดซ้าย-ขวาเพื่อดูช่างแต่ละคน หรือแตะที่รูปเพื่อดูประวัติ →
+            </p>
           </div>
           <Link
             href="/barbers"
-            className="text-sm text-neutral-500 hover:text-night underline underline-offset-4 self-start sm:self-end"
+            className="text-xs sm:text-sm font-medium text-neutral-600 hover:text-night underline underline-offset-4 self-start sm:self-end"
           >
             ดูทั้งหมด
           </Link>
         </div>
 
-        {/* Layout: desktop 3 columns with 4th/5th continuing in the grid, mobile horizontal scroll-snap row */}
-        <div className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none -mx-6 px-6 md:mx-0 md:px-0 pb-6 md:pb-0 no-scrollbar">
+        {/* Layout: desktop 3 columns grid, mobile horizontal scroll-snap cards */}
+        <div className="flex md:grid md:grid-cols-3 gap-4 sm:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 pb-4 md:pb-0 no-scrollbar">
           {barbers.map((b) => (
             <div
               key={b.id}
               onClick={() => setSelectedBarber(b)}
-              className="relative aspect-[3/4] w-[78%] md:w-auto shrink-0 md:shrink rounded-[24px] overflow-hidden cursor-pointer group shadow-lg border border-black/5 hover:border-black/20 transition-all snap-center md:snap-align-none bg-neutral-900"
+              className="relative aspect-[3/4] w-[82%] max-w-[320px] sm:w-[60%] md:w-auto md:max-w-none shrink-0 md:shrink rounded-[22px] sm:rounded-[24px] overflow-hidden cursor-pointer group shadow-lg border border-black/5 hover:border-black/20 transition-all snap-center md:snap-align-none bg-neutral-900"
             >
               {/* Photo fills the card with object-top */}
               <Image
                 src={b.photo}
                 alt={b.name}
                 fill
+                sizes="(max-width: 768px) 82vw, 33vw"
                 className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-200 ease-out"
               />
 
-              {/* Single smooth overlay: transparent at top to dark at bottom, no orange, no hard line */}
+              {/* Smooth bottom gradient overlay */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    "linear-gradient(to top, rgba(8,20,22,0.88) 0%, rgba(8,20,22,0.45) 35%, transparent 65%)",
+                    "linear-gradient(to top, rgba(8,20,22,0.92) 0%, rgba(8,20,22,0.5) 38%, transparent 68%)",
                 }}
               />
 
               {/* Bottom content inside the card */}
-              <div className="absolute bottom-0 inset-x-0 p-5 z-10 flex items-end justify-between gap-3 pointer-events-auto">
+              <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 z-10 flex items-end justify-between gap-2.5 pointer-events-auto">
                 <div className="min-w-0 flex-1 pr-1">
-                  <h3 className="text-xl font-bold text-white truncate tracking-tight">{b.name}</h3>
-                  <p className="text-xs font-medium text-white/85 mt-0.5 truncate">{b.title}</p>
-                  <p className="text-xs text-white/75 mt-1 line-clamp-1 max-w-full" title={b.specialty}>{b.specialty}</p>
+                  <h3 className="text-lg sm:text-xl font-bold text-white truncate tracking-tight">
+                    {b.name}
+                  </h3>
+                  <p className="text-[11px] sm:text-xs font-medium text-white/85 mt-0.5 truncate">
+                    {b.title}
+                  </p>
+                  <p
+                    className="text-[11px] sm:text-xs text-white/75 mt-1 line-clamp-1 max-w-full"
+                    title={b.specialty}
+                  >
+                    {b.specialty}
+                  </p>
 
-                  {/* Rating with inline SVG star (not the ★ character) */}
+                  {/* Rating */}
                   <div className="flex items-center gap-1.5 mt-2 text-white text-xs font-semibold">
                     <svg
                       className="w-3.5 h-3.5 fill-[#F08A2B] text-[#F08A2B] shrink-0"
@@ -78,11 +94,11 @@ export default function Barbers() {
                   </div>
                 </div>
 
-                {/* White "จองคิว" pill bottom-right linking to /book?barber=<n> */}
+                {/* "จองคิว" button */}
                 <Link
                   href={`/book?barber=${b.barberNumber}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="btn-primary bg-white! text-night! text-xs py-2 px-4 shadow-md hover:bg-mist! shrink-0 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#081416]"
+                  className="btn-primary bg-white! text-night! text-xs font-bold py-2.5 px-4 rounded-full shadow-md hover:bg-mist! active:scale-95 shrink-0 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#081416]"
                 >
                   จองคิว
                 </Link>
@@ -92,18 +108,18 @@ export default function Barbers() {
         </div>
       </div>
 
-      {/* Barber Detail Modal */}
+      {/* Barber Detail Modal (Responsive bottom-sheet on mobile, centered modal on desktop) */}
       {selectedBarber && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/80 backdrop-blur-md"
           onClick={() => setSelectedBarber(null)}
         >
           <div
-            className="relative w-full max-w-md rounded-[28px] border border-white/10 bg-[#111113] text-paper shadow-2xl overflow-hidden"
+            className="relative w-full max-w-md max-h-[90svh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] border border-white/10 bg-[#111113] text-paper shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Photo header with image treatment */}
-            <div className="relative h-56 overflow-hidden">
+            {/* Photo header */}
+            <div className="relative h-52 sm:h-56 overflow-hidden shrink-0">
               <Image
                 src={selectedBarber.photo}
                 alt={selectedBarber.name}
@@ -114,27 +130,27 @@ export default function Barbers() {
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    "linear-gradient(to top, rgba(17,17,19,0.95) 0%, rgba(17,17,19,0.5) 45%, transparent 70%)",
+                    "linear-gradient(to top, rgba(17,17,19,0.96) 0%, rgba(17,17,19,0.5) 45%, transparent 70%)",
                 }}
               />
               <button
                 onClick={() => setSelectedBarber(null)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/60 border border-white/15 text-paper hover:text-white flex items-center justify-center text-sm transition-colors cursor-pointer"
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/65 border border-white/15 text-paper hover:text-white flex items-center justify-center text-sm transition-colors cursor-pointer"
                 aria-label="ปิด"
               >
                 ✕
               </button>
-              <div className="absolute bottom-4 left-5">
-                <span className="eyebrow text-accent font-bold">
+              <div className="absolute bottom-4 left-5 right-5">
+                <span className="eyebrow text-accent text-xs font-bold">
                   {selectedBarber.badge}
                 </span>
-                <h3 className="text-paper text-2xl font-bold leading-tight">
+                <h3 className="text-paper text-xl sm:text-2xl font-bold leading-tight">
                   {selectedBarber.name}
                 </h3>
               </div>
             </div>
 
-            <div className="p-6 space-y-4">
+            <div className="p-5 sm:p-6 space-y-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-0.5">
                   {[...Array(5)].map((_, i) => (
@@ -180,14 +196,14 @@ export default function Barbers() {
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={() => setSelectedBarber(null)}
-                  className="flex-1 py-2.5 rounded-full border border-white/15 bg-white/5 text-sm font-semibold text-line/80 hover:text-paper transition-colors cursor-pointer"
+                  className="flex-1 py-3 rounded-full border border-white/15 bg-white/5 text-sm font-semibold text-line/80 hover:text-paper transition-colors cursor-pointer"
                 >
                   ปิด
                 </button>
                 <Link
                   href={`/book?barber=${selectedBarber.barberNumber}`}
                   onClick={() => setSelectedBarber(null)}
-                  className="flex-1 py-2.5 rounded-full bg-paper text-night text-sm font-bold text-center flex items-center justify-center shadow-md hover:bg-mist transition-all"
+                  className="flex-1 py-3 rounded-full bg-paper text-night text-sm font-bold text-center flex items-center justify-center shadow-md hover:bg-mist transition-all"
                 >
                   จองคิวกับช่างนี้
                 </Link>

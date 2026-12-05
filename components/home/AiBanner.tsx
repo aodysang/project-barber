@@ -2,24 +2,27 @@ import Link from "next/link";
 
 export default function AiBanner() {
   return (
-    <section className="bg-white py-12">
-      <div className="max-w-[1200px] mx-auto px-6">
-        {/* Wide rounded-[28px] bg-(--color-ink) p-12 panel (no emoji, no glow) */}
-        <div className="rounded-[28px] bg-[#07151A] bg-(--color-ink) p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center justify-between gap-8 text-paper shadow-2xl">
-          {/* Existing text left */}
-          <div className="max-w-xl">
-            <h3 className="text-white font-bold text-2xl sm:text-3xl leading-tight">
+    <section className="bg-white py-8 sm:py-12">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+        {/* Wide rounded panel */}
+        <div className="rounded-[22px] sm:rounded-[28px] bg-[#07151A] bg-(--color-ink) p-6 sm:p-10 md:p-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-8 text-paper shadow-xl border border-white/10">
+          {/* Text left */}
+          <div className="max-w-xl text-left">
+            <span className="inline-block font-mono text-[11px] sm:text-xs tracking-[0.18em] text-[#E8C98A] uppercase mb-1.5">
+              AI Face &amp; Hairstyle Studio
+            </span>
+            <h3 className="text-white font-bold text-xl sm:text-2xl md:text-3xl leading-snug">
               ยังไม่รู้ว่าจะตัดทรงไหนดี?
             </h3>
-            <p className="text-white/70 text-sm mt-2 leading-relaxed">
-              ถ่ายรูป ให้ AI วิเคราะห์รูปหน้า แนะนำทรงผมที่เหมาะกับคุณฟรี!
+            <p className="text-white/75 text-xs sm:text-sm mt-2 leading-relaxed">
+              ถ่ายรูปหรืออัปโหลดภาพ ให้ AI วิเคราะห์โครงหน้าและจำลองทรงผมสไตล์เอเชียที่เข้ากับคุณได้ฟรี!
             </p>
           </div>
 
-          {/* Existing link as .btn-premium on the right */}
+          {/* CTA link on the right */}
           <Link
             href="/try"
-            className="btn-premium shrink-0 text-sm font-semibold px-7 py-3.5 gap-2"
+            className="btn-premium w-full sm:w-auto shrink-0 text-sm font-semibold px-7 py-3.5 rounded-full flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
           >
             <svg
               className="w-4 h-4 shrink-0 text-[#E8C98A]"

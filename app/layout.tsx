@@ -8,7 +8,6 @@ import {
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ChatWidget from "@/components/ChatWidget";
 
 const promptFont = Prompt({
   weight: ["300", "400", "500", "600", "700"],
@@ -60,7 +59,6 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
         </div>
-        <ChatWidget />
       </body>
     </html>
   );
