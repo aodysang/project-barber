@@ -27,6 +27,7 @@ export default function Home() {
   const [selectedService, setSelectedService] = useState("");
   const [selectedBarber, setSelectedBarber] = useState("");
   const [activeServiceIdx, setActiveServiceIdx] = useState(0);
+  const [showAllMobileServices, setShowAllMobileServices] = useState(false);
   const [activeBarberIdx, setActiveBarberIdx] = useState(0);
   const [mobileBarberIdx, setMobileBarberIdx] = useState(0);
   const [activeReviewIdx, setActiveReviewIdx] = useState(0);
@@ -36,6 +37,9 @@ export default function Home() {
   const router = useRouter();
 
   const currentService = services[activeServiceIdx] || services[0];
+  const mobileServicesList = showAllMobileServices
+    ? services
+    : services.slice(0, 4);
 
   useEffect(() => {
     let ticking = false;
@@ -134,22 +138,12 @@ export default function Home() {
         {/* ---------- A. MOBILE-EXCLUSIVE HERO DESIGN (< 1024px) ---------- */}
         <div className="lg:hidden p-3">
           <div className="relative rounded-[26px] overflow-hidden border border-[#E6C9A2]/25 bg-[#140F0C] shadow-2xl">
-            {/* Video Background */}
             <div className="absolute inset-0 z-0 sepia-[15%] contrast-105 brightness-90">
               <HeroVideo />
               <div className="absolute inset-0 bg-gradient-to-b from-[#140F0C]/70 via-[#1A1512]/65 to-[#140F0C]" />
             </div>
 
-            <div className="relative z-10 px-5 pt-9 pb-7 flex flex-col items-center text-center">
-              {/* Top Location Pill */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#241D18]/85 backdrop-blur-md border border-[#E6C9A2]/30 mb-4">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E6C9A2]" />
-                <span className="font-mono text-[10px] tracking-[0.2em] text-[#E6C9A2] uppercase font-semibold">
-                  VEERA BARBER · แจ้งวัฒนะ 28
-                </span>
-              </div>
-
-              {/* Balanced 2-Line Centered Headline */}
+            <div className="relative z-10 px-5 pt-10 pb-7 flex flex-col items-center text-center">
               <h1 className="font-serif text-[2.25rem] sm:text-5xl font-bold tracking-tight leading-[1.12] text-[#F7F1E8] drop-shadow">
                 ความคลาสสิก
                 <span className="block text-[#E6C9A2] mt-0.5">
@@ -161,7 +155,6 @@ export default function Home() {
                 ตัด สระ โกนหนวด สไตล์คลาสสิกและโมเดิร์น โดยช่างมืออาชีพประสบการณ์กว่า 15 ปี
               </p>
 
-              {/* Mobile Quick-Booking Card */}
               <form
                 onSubmit={handleQuickBook}
                 className="mt-6 w-full max-w-md rounded-2xl bg-[#EFE3D3] text-[#1E1712] p-3 shadow-2xl border border-[#E6C9A2] space-y-2 text-left"
@@ -172,7 +165,7 @@ export default function Home() {
                     onChange={(e) => setSelectedService(e.target.value)}
                     className="w-full bg-transparent text-[#1E1712] font-semibold text-xs px-3.5 py-3 appearance-none focus:outline-none pr-8"
                   >
-                    <option value="">เลือกบริการ (เริ่มต้น 100฿)</option>
+                    <option value="">เลือกบริการ (เริ่มต้น 80฿)</option>
                     {services.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name} ({s.price}฿ · {s.duration} นาที)
@@ -211,7 +204,6 @@ export default function Home() {
                 </button>
               </form>
 
-              {/* Compact 2x2 Glass Stats Grid */}
               <div className="mt-5 w-full max-w-md grid grid-cols-2 gap-2">
                 {heroStats.map((stat, idx) => (
                   <div
@@ -231,7 +223,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* ---------- B. DESKTOP HERO DESIGN (>= 1024px - คงเดิมทั้งหมด) ---------- */}
+        {/* ---------- B. DESKTOP HERO DESIGN (>= 1024px) ---------- */}
         <div className="hidden lg:flex relative min-h-[90svh] flex-col justify-center">
           <div className="absolute inset-0 z-0 sepia-[15%] contrast-105 brightness-90">
             <HeroVideo />
@@ -339,10 +331,10 @@ export default function Home() {
       {/* ==================== 2. SERVICES & PRICING SECTION ==================== */}
       <section
         id="services"
-        className="relative z-10 px-4 sm:px-10 lg:px-12 py-14 sm:py-24 border-b border-[#E6C9A2]/15 bg-[#1A1512]/90 backdrop-blur-[1px] scroll-mt-14 lg:scroll-mt-0"
+        className="relative z-10 px-4 sm:px-10 lg:px-12 py-12 sm:py-24 border-b border-[#E6C9A2]/15 bg-[#1A1512]/90 backdrop-blur-[1px] scroll-mt-14 lg:scroll-mt-0"
       >
         <div className="max-w-6xl mx-auto">
-          <div className="mb-8 sm:mb-12">
+          <div className="mb-6 sm:mb-12">
             <div className="flex items-center gap-3">
               <span className="w-8 h-px bg-[#E6C9A2]" />
               <p className="text-[11px] sm:text-xs tracking-[0.25em] uppercase text-[#E6C9A2] font-medium">
@@ -354,8 +346,99 @@ export default function Home() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-8 space-y-3 sm:space-y-5">
+          {/* ---------- A. MOBILE COMPACT INTERACTIVE MENU (< 1024px) ---------- */}
+          <div className="lg:hidden space-y-4">
+            <div className="rounded-2xl border border-[#E6C9A2]/30 bg-[#241D18] overflow-hidden shadow-xl">
+              <div className="relative h-44 sm:h-56 w-full bg-[#140F0C]">
+                <img
+                  src={currentService.image}
+                  alt={currentService.name}
+                  className="w-full h-full object-cover sepia-[10%]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#241D18] via-[#241D18]/45 to-transparent" />
+                <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#1A1512]/85 backdrop-blur-md border border-[#E6C9A2]/30 text-[10px] font-mono text-[#E6C9A2]">
+                  {currentService.category} · {currentService.duration} นาที
+                </div>
+                <div className="absolute bottom-3 left-4 right-4 flex items-baseline justify-between gap-2">
+                  <h3 className="text-xl font-bold text-[#F7F1E8]">
+                    {currentService.name}
+                  </h3>
+                  <span className="font-mono text-xl font-bold text-[#E6C9A2]">
+                    {currentService.price}฿
+                  </span>
+                </div>
+              </div>
+
+              <div className="px-4 pb-4 pt-1 flex items-center justify-between gap-3">
+                <p className="text-xs text-[#EFE3D3]/75 line-clamp-2 flex-1">
+                  {currentService.description}
+                </p>
+                <Link
+                  href={`/book?service=${currentService.id}`}
+                  className="shrink-0 px-4 py-2.5 rounded-full bg-[#EFE3D3] active:scale-95 text-[#1A1512] text-xs font-bold shadow-md transition-transform"
+                >
+                  จองบริการนี้ →
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {mobileServicesList.map((service, idx) => {
+                const isSelected = activeServiceIdx === idx;
+                return (
+                  <button
+                    key={service.id}
+                    type="button"
+                    onClick={() => setActiveServiceIdx(idx)}
+                    className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? "bg-[#EFE3D3] text-[#1A1512] border-[#E6C9A2] shadow-md"
+                        : "bg-[#241D18] text-[#F7F1E8] border-[#E6C9A2]/15 active:bg-[#2B231D]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={`font-mono text-xs font-bold ${
+                          isSelected ? "text-[#8C6842]" : "text-[#E6C9A2]"
+                        }`}
+                      >
+                        {service.price}฿
+                      </span>
+                      <span
+                        className={`text-[10px] ${
+                          isSelected ? "text-[#544437]" : "text-[#EFE3D3]/50"
+                        }`}
+                      >
+                        {service.duration} น.
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-semibold truncate">
+                      {service.name}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {services.length > 4 && (
+              <button
+                type="button"
+                onClick={() => setShowAllMobileServices((prev) => !prev)}
+                className="w-full py-2.5 rounded-xl border border-[#E6C9A2]/25 bg-[#241D18]/70 text-xs font-semibold text-[#E6C9A2] flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>
+                  {showAllMobileServices
+                    ? "ย่อรายการบริการ"
+                    : `ดูบริการทั้งหมด (${services.length} รายการ)`}
+                </span>
+                <span>{showAllMobileServices ? "▲" : "▼"}</span>
+              </button>
+            )}
+          </div>
+
+          {/* ---------- B. DESKTOP MENU & PREVIEW (>= 1024px) ---------- */}
+          <div className="hidden lg:grid grid-cols-12 gap-12 items-start">
+            <div className="col-span-8 space-y-5">
               {services.map((service, idx) => {
                 const isSelected = activeServiceIdx === idx;
                 return (
@@ -363,7 +446,7 @@ export default function Home() {
                     key={service.id}
                     onMouseEnter={() => setActiveServiceIdx(idx)}
                     onClick={() => setActiveServiceIdx(idx)}
-                    className={`group cursor-pointer rounded-xl transition-colors p-3 -mx-2 sm:-mx-3 border ${
+                    className={`group cursor-pointer rounded-xl transition-colors p-3 -mx-3 border ${
                       isSelected
                         ? "bg-[#241D18] border-[#E6C9A2]/30"
                         : "border-transparent hover:bg-[#241D18]/60"
@@ -371,7 +454,7 @@ export default function Home() {
                   >
                     <div className="flex items-baseline gap-3">
                       <h3
-                        className={`text-base sm:text-lg font-semibold transition-colors shrink-0 ${
+                        className={`text-lg font-semibold transition-colors shrink-0 ${
                           isSelected
                             ? "text-[#E6C9A2]"
                             : "text-[#F7F1E8] group-hover:text-[#E6C9A2]"
@@ -382,13 +465,13 @@ export default function Home() {
 
                       <div className="flex-1 border-b border-dotted border-[#E6C9A2]/25 translate-y-[-4px]" />
 
-                      <span className="font-mono text-base sm:text-lg font-semibold text-[#E6C9A2] shrink-0">
+                      <span className="font-mono text-lg font-semibold text-[#E6C9A2] shrink-0">
                         {service.price}฿
                       </span>
                     </div>
 
                     <div className="mt-1 flex items-center justify-between gap-4">
-                      <p className="text-xs text-[#EFE3D3]/65 line-clamp-1 sm:line-clamp-none">
+                      <p className="text-xs text-[#EFE3D3]/65">
                         {service.duration} นาที · {service.description}
                       </p>
                       <Link
@@ -403,9 +486,9 @@ export default function Home() {
               })}
             </div>
 
-            <div className="lg:col-span-4">
+            <div className="col-span-4">
               <div className="relative p-2.5 rounded-2xl border border-[#E6C9A2]/35 bg-[#241D18] shadow-xl">
-                <div className="relative aspect-[16/10] sm:aspect-[3/4] w-full rounded-xl overflow-hidden bg-[#140F0C]">
+                <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-[#140F0C]">
                   <img
                     src={currentService.image}
                     alt={currentService.name}
@@ -470,7 +553,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* ---------- A. MOBILE HORIZONTAL SWIPE CAROUSEL (< 1024px - ไม่ยาวลงมาแล้ว) ---------- */}
+        {/* ---------- A. MOBILE HORIZONTAL SWIPE CAROUSEL (< 1024px) ---------- */}
         <div className="lg:hidden">
           <div
             ref={mobileBarberTrackRef}
@@ -489,7 +572,6 @@ export default function Home() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#140F0C] via-[#140F0C]/55 to-transparent" />
 
-                {/* Top Number & Badge */}
                 <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
                   <span className="px-2.5 py-1 rounded-full bg-[#1A1512]/80 backdrop-blur-md border border-[#E6C9A2]/30 font-mono text-[11px] font-bold text-[#E6C9A2]">
                     0{idx + 1} / 0{barbers.length}
@@ -499,7 +581,6 @@ export default function Home() {
                   </span>
                 </div>
 
-                {/* Bottom Barber Info */}
                 <div className="absolute bottom-0 inset-x-0 p-5 flex flex-col justify-end">
                   <h3 className="text-xl font-bold text-[#F7F1E8]">
                     {barber.name}
@@ -534,7 +615,6 @@ export default function Home() {
             ))}
           </div>
 
-          {/* Mobile Dots Indicator */}
           <div className="mt-4 flex items-center justify-center gap-2">
             {barbers.map((b, idx) => (
               <button
@@ -552,7 +632,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* ---------- B. DESKTOP ACCORDION CARDS (>= 1024px - คงเดิมทั้งหมด) ---------- */}
+        {/* ---------- B. DESKTOP ACCORDION CARDS (>= 1024px) ---------- */}
         <div className="hidden lg:block max-w-6xl mx-auto px-12">
           <div className="flex rounded-2xl border border-[#E6C9A2]/25 bg-[#241D18] h-[520px] overflow-hidden shadow-xl">
             {barbers.map((barber, idx) => {
