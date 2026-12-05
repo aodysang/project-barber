@@ -283,7 +283,7 @@ export default function AiBarberStudio() {
     }
   };
 
-  // 4. ฟังก์ชันที่ 2: เรียก fal.ai (FLUX Pro Kontext) ปรับจูนลักษณะเส้นผมและทรงผมแบบบาร์เบอร์เอเชีย/ไทย/เกาหลีสมัยใหม่
+  // 4. ฟังก์ชันที่ 2: เรียก fal.ai (FLUX Pro Kontext) เปลี่ยนเฉพาะทรงผมบนศีรษะโดยรักษาตัวบุคคลและใบหน้าเดิม
   const generateHairstyleImage = async (style: RecommendedStyle) => {
     if (!capturedImage) return;
 
@@ -313,13 +313,13 @@ export default function AiBarberStudio() {
         credentials: falKey,
       });
 
-      const prompt = `Edit ONLY the hair on the head to give this East/Southeast Asian person a trendy contemporary Thai/Korean barbershop ${style.englishName} (${style.name}) haircut. Use authentic Asian straight-to-softly-textured dark hair strands with natural volume, soft matte styling, and a clean tapered low/mid side fade or neat two-block side trim tailored to an Asian head shape (avoid stiff Western pompadour or curly Western hair textures). Seamlessly blend the natural Asian hairline into the forehead and temples. Keep the person's exact original face, facial structure, jawline, skin tone, eyes, eyebrows, nose, mouth, and exact facial hair (keep existing beard/mustache as-is, or keep clean-shaven if none) 100% identical to the original photo. Change ONLY the hairstyle.`;
+      const prompt = `Edit only the hair on the head to ${style.englishName}, keeping the exact same person, face, age, skin, expression, and background from the input photo without adding or changing facial hair.`;
 
       const result = await fal.subscribe('fal-ai/flux-pro/kontext', {
         input: {
           prompt: prompt,
           image_url: capturedImage,
-          guidance_scale: 2.6,
+          guidance_scale: 1.8,
           num_images: 1,
           output_format: 'jpeg',
         },
