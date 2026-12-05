@@ -40,7 +40,6 @@ function resizeImage(dataUrl: string, maxWidth = 768): Promise<string> {
   });
 }
 
-// ดึงรายชื่อโมเดลทั้งหมดที่มีอยู่ใน Gemini API Key
 async function getAvailableModels(apiKey: string): Promise<string[]> {
   try {
     const res = await fetch(
@@ -71,7 +70,6 @@ export default function AiBarberStudio() {
   const [selectedStyleName, setSelectedStyleName] = useState<string>('');
   const [genError, setGenError] = useState<string | null>(null);
 
-  // เก็บจำนวนครั้งที่ลูกค้ากด Generate ไปแล้ว
   const [usedCount, setUsedCount] = useState<number>(0);
 
   useEffect(() => {
@@ -121,7 +119,6 @@ export default function AiBarberStudio() {
     }
   };
 
-  // ปิดกล้องเมื่อถ่ายเสร็จ
   const stopCamera = () => {
     if (videoRef.current && videoRef.current.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
@@ -151,7 +148,6 @@ export default function AiBarberStudio() {
     }
   };
 
-  // ทางเลือก: อัปโหลดรูปจากเครื่อง
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -171,7 +167,7 @@ export default function AiBarberStudio() {
     reader.readAsDataURL(file);
   };
 
-  // 3. ฟังก์ชันที่ 1: วิเคราะห์โครงหน้าด้วย Gemini (เน้นทรงผมชายเอเชีย/ไทย/เกาหลี/ญี่ปุ่นยุคปัจจุบัน)
+  // 3. วิเคราะห์โครงหน้า & แนะนำ 3 ทรงผมชายเอเชีย
   const analyzeFace = async () => {
     if (!capturedImage) return;
     setAnalyzing(true);
@@ -183,7 +179,7 @@ export default function AiBarberStudio() {
     try {
       const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
       if (!apiKey) {
-        setAnalysisError('ไม่พบ API Key (NEXT_PUBLIC_GEMINI_API_KEY เป็นค่าว่าง)');
+        setAnalysisError('ไม่พบ API Key สำหรับระบบวิเคราะห์โครงหน้า');
         return;
       }
 
@@ -191,16 +187,16 @@ export default function AiBarberStudio() {
       const base64Data = tinyImage.split(',')[1];
 
       const promptText = `คุณคือช่างตัดผมบาร์เบอร์ผู้เชี่ยวชาญทรงผมชายเอเชีย (ไทย เกาหลี ญี่ปุ่น) ยุคปัจจุบัน
-วิเคราะห์โครงหน้าของบุคคลในภาพนี้ แล้วแนะนำ 3 ทรงผมชายเอเชียสมัยใหม่ที่เข้ากับรูปหน้าและความหนาเส้นผมคนเอเชียมากที่สุด (เช่น Two-Block Cut, Korean Comma Hair, Asian Textured Crop, Drop Fade Quiff, Soft Side Part, Modern Mullet / Wolf Cut, Asian Ivy League) โดยหลีกเลี่ยงทรงผมแบบฝรั่งย้อนยุค
+วิเคราะห์โครงหน้าของบุคคลในภาพนี้ แล้วแนะนำ 3 ทรงผมชายเอเชียสมัยใหม่ที่เข้ากับรูปหน้าและความหนาเส้นผมคนเอเชียมากที่สุด (เช่น Two-Block Cut, Korean Comma Hair, Asian Textured Crop, Drop Fade, Soft Side Part, Modern Mullet, Asian Ivy League)
 
 ตอบกลับเป็น JSON เท่านั้น ตามรูปแบบนี้:
 {
   "faceShape": "ประเภทโครงหน้า เช่น หน้ารูปไข่ (Oval), หน้ารูปเพชร (Diamond), หน้ากลม (Round), หน้าเหลี่ยม (Square)",
   "faceDescription": "อธิบายจุดเด่นโครงหน้าสั้นๆ 1 ประโยค",
   "recommendations": [
-    { "name": "ชื่อทรงผมฮิตในไทย/เอเชีย 1", "englishName": "Modern Asian Hairstyle Name 1 (เช่น Korean Two-Block Cut)", "reason": "เหตุผลที่เข้ากับโครงหน้าและเส้นผมคนเอเชีย 1 ประโยค" },
-    { "name": "ชื่อทรงผมฮิตในไทย/เอเชีย 2", "englishName": "Modern Asian Hairstyle Name 2", "reason": "เหตุผลที่เข้ากับโครงหน้าและเส้นผมคนเอเชีย 1 ประโยค" },
-    { "name": "ชื่อทรงผมฮิตในไทย/เอเชีย 3", "englishName": "Modern Asian Hairstyle Name 3", "reason": "เหตุผลที่เข้ากับโครงหน้าและเส้นผมคนเอเชีย 1 ประโยค" }
+    { "name": "ชื่อทรงผมฮิตในไทย/เอเชีย 1", "englishName": "Korean Two-Block Cut", "reason": "เหตุผลที่เข้ากับโครงหน้าและเส้นผมคนเอเชีย 1 ประโยค" },
+    { "name": "ชื่อทรงผมฮิตในไทย/เอเชีย 2", "englishName": "Asian Textured Crop", "reason": "เหตุผลที่เข้ากับโครงหน้าและเส้นผมคนเอเชีย 1 ประโยค" },
+    { "name": "ชื่อทรงผมฮิตในไทย/เอเชีย 3", "englishName": "Soft Side Part Fade", "reason": "เหตุผลที่เข้ากับโครงหน้าและเส้นผมคนเอเชีย 1 ประโยค" }
   ]
 }`;
 
@@ -282,7 +278,7 @@ export default function AiBarberStudio() {
     }
   };
 
-  // 4. ฟังก์ชันที่ 2: เรียก fal.ai (FLUX Pro Kontext) ปรับจูนลักษณะเส้นผมและทรงผมแบบบาร์เบอร์เอเชีย/ไทย/เกาหลีสมัยใหม่
+  // 4. สร้างภาพจำลองทรงผมด้วย SeedEdit v3 บน fal.ai (ล็อกใบหน้าและผิวเดิม ไม่เติมหนวดเครา ไม่ทำให้หน้าแก่)
   const generateHairstyleImage = async (style: RecommendedStyle) => {
     if (!capturedImage) return;
 
@@ -312,19 +308,21 @@ export default function AiBarberStudio() {
         credentials: falKey,
       });
 
-      const prompt = `Edit ONLY the hair on the head to give this East/Southeast Asian person a trendy contemporary Thai/Korean barbershop ${style.englishName} (${style.name}) haircut. Use authentic Asian straight-to-softly-textured dark hair strands with natural volume, soft matte styling, and a clean tapered low/mid side fade or neat two-block side trim tailored to an Asian head shape (avoid stiff Western pompadour or curly Western hair textures). Seamlessly blend the natural Asian hairline into the forehead and temples. Keep the person's exact original face, facial structure, jawline, skin tone, eyes, eyebrows, nose, mouth, and exact facial hair (keep existing beard/mustache as-is, or keep clean-shaven if none) 100% identical to the original photo. Change ONLY the hairstyle.`;
+      // Prompt สั้นกระชับ เน้นเฉพาะทรงผมเอเชีย ไม่ใส่คำต้องห้ามที่ทำให้เติมหนวดเคราหรือเปลี่ยนอายุใบหน้า
+      const prompt = `Change only the hairstyle on top of the head to a modern Korean and Thai barbershop ${style.englishName} with natural straight-to-softly-textured Asian dark hair and a clean neat side taper. Keep the exact same young Asian face, smooth skin texture, age, facial features, clean jawline, expression, clothing, and background completely unchanged.`;
 
-      const result = await fal.subscribe('fal-ai/flux-pro/kontext', {
+      const result = await fal.subscribe('fal-ai/bytedance/seededit/v3/edit-image', {
         input: {
           prompt: prompt,
           image_url: capturedImage,
-          guidance_scale: 2.6,
-          num_images: 1,
-          output_format: 'jpeg',
+          guidance_scale: 0.5,
         },
       });
 
-      const outUrl = result.data?.images?.[0]?.url;
+      const outUrl =
+        (result.data as { image?: { url?: string }; images?: { url?: string }[] })?.image?.url ||
+        (result.data as { images?: { url?: string }[] })?.images?.[0]?.url;
+
       if (!outUrl) {
         throw new Error('ไม่ได้รับรูปภาพจาก fal.ai');
       }
@@ -353,24 +351,24 @@ export default function AiBarberStudio() {
   };
 
   return (
-    <div className="w-full max-w-[960px] mx-auto flex flex-col gap-8 text-left">
-      {/* แถบแจ้งเงื่อนไขการทดลองใช้งานตั้งแต่ต้น */}
-      <div className="rounded-2xl border border-[#E8C98A]/40 bg-[#E8C98A]/10 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="w-full max-w-[960px] mx-auto flex flex-col gap-6 sm:gap-8 text-left">
+      {/* แถบแจ้งเงื่อนไขโควตา */}
+      <div className="rounded-2xl border border-[#E6C9A2]/30 bg-[#EFE3D3] text-[#1E1712] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
         <div className="flex items-start sm:items-center gap-3">
-          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#E8C98A] text-[#081416] text-xs font-bold shrink-0 mt-0.5 sm:mt-0">
-            !
+          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#1E1712] text-[#E6C9A2] text-xs font-bold shrink-0 mt-0.5 sm:mt-0">
+            i
           </span>
-          <p className="text-xs sm:text-sm text-[#F4F1EC] leading-relaxed">
-            <span className="font-semibold text-[#E8C98A]">เงื่อนไขบริการ AI จำลองทรงผม:</span>{' '}
+          <p className="text-xs sm:text-sm leading-relaxed">
+            <span className="font-bold">เงื่อนไขบริการ AI ลองทรง:</span>{' '}
             วิเคราะห์โครงหน้าได้ไม่จำกัด และจำกัดสิทธิ์สร้างภาพจำลองทรงผม{' '}
-            <span className="underline font-semibold text-[#E8C98A]">สูงสุดท่านละ {MAX_GEN_LIMIT} รูป</span>
+            <span className="underline font-bold">สูงสุดท่านละ {MAX_GEN_LIMIT} รูป</span>
           </p>
         </div>
         <span
-          className={`self-start sm:self-center shrink-0 px-3.5 py-1 rounded-full text-xs font-semibold border ${
+          className={`self-start sm:self-center shrink-0 px-3.5 py-1 rounded-full text-xs font-bold border ${
             isQuotaReached
-              ? 'bg-red-950/70 border-red-500/40 text-red-200'
-              : 'bg-[#081416]/80 border-[#E8C98A]/50 text-[#E8C98A]'
+              ? 'bg-red-900 text-red-100 border-red-700'
+              : 'bg-[#1E1712] border-[#1E1712] text-[#E6C9A2]'
           }`}
         >
           {isQuotaReached
@@ -379,15 +377,15 @@ export default function AiBarberStudio() {
         </span>
       </div>
 
-      {/* สเต็ปที่ 1: ถ่ายรูป / อัปโหลดใบหน้า พร้อมกรอบไกด์ระยะใบหน้าและพื้นที่เหนือหัว */}
-      <section className="rounded-[24px] border border-[rgba(232,201,138,0.28)] bg-[rgba(255,255,255,0.03)] backdrop-blur-md p-6 sm:p-8">
-        <div className="flex items-center justify-between mb-6">
+      {/* สเต็ปที่ 1: ถ่ายรูป / อัปโหลดใบหน้า */}
+      <section className="rounded-[24px] border border-[#E6C9A2]/20 bg-[#211A16]/90 backdrop-blur-md p-5 sm:p-8 shadow-xl">
+        <div className="flex items-center justify-between gap-3 mb-6">
           <div>
-            <span className="text-xs font-semibold tracking-[0.18em] uppercase text-[#E8C98A]">
-              STEP 01 · FACE CAPTURE & ANALYSIS
+            <span className="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E6C9A2]">
+              STEP 01 · FACE CAPTURE
             </span>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#F4F1EC] mt-1">
-              1. ถ่ายรูปหน้าตรงให้อยู่ในกรอบเพื่อวิเคราะห์ทรงผม
+            <h2 className="text-lg sm:text-2xl font-bold text-[#F7F1E8] mt-1">
+              1. ถ่ายรูปหรืออัปโหลดใบหน้าตรง
             </h2>
           </div>
           {capturedImage && (
@@ -399,17 +397,16 @@ export default function AiBarberStudio() {
                 setGeneratedImage(null);
                 setGenError(null);
               }}
-              className="text-xs sm:text-sm text-[#E8C98A] underline hover:opacity-80"
+              className="text-xs sm:text-sm text-[#E6C9A2] underline hover:opacity-80 shrink-0 cursor-pointer"
             >
-              ถ่ายใหม่ / เปลี่ยนรูป
+              เปลี่ยนรูปใหม่
             </button>
           )}
         </div>
 
-        {/* กรอบแสดงกล้องพร้อมไกด์วางใบหน้า หรือรูปที่ถ่ายไว้ */}
         {!capturedImage ? (
           <div className="flex flex-col items-center gap-5">
-            <div className="relative w-full max-w-sm aspect-[3/4] bg-[#060F11] rounded-2xl overflow-hidden border-2 border-[rgba(232,201,138,0.35)] flex items-center justify-center shadow-inner">
+            <div className="relative w-full max-w-sm aspect-[3/4] bg-[#140F0C] rounded-2xl overflow-hidden border-2 border-[#E6C9A2]/35 flex items-center justify-center shadow-inner">
               <video
                 ref={videoRef}
                 autoPlay
@@ -417,47 +414,46 @@ export default function AiBarberStudio() {
                 className={`w-full h-full object-cover scale-x-[-1] ${cameraActive ? 'block' : 'hidden'}`}
               />
 
-              {/* กรอบไกด์ตำแหน่งใบหน้าและระยะเหนือศีรษะ */}
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between p-4">
-                <div className="w-full border-b border-dashed border-[#E8C98A]/60 pb-2 text-center">
-                  <span className="inline-block px-3 py-0.5 rounded-full bg-[#081416]/80 text-[11px] font-medium text-[#E8C98A] border border-[#E8C98A]/40">
+                <div className="w-full border-b border-dashed border-[#E6C9A2]/60 pb-2 text-center">
+                  <span className="inline-block px-3 py-0.5 rounded-full bg-[#1A1512]/85 text-[11px] font-medium text-[#E6C9A2] border border-[#E6C9A2]/40">
                     ↑ เว้นช่องว่างด้านบนไว้สำหรับทรงผม
                   </span>
                 </div>
 
-                <div className="relative w-44 h-60 sm:w-48 sm:h-64 rounded-[999px] border-2 border-dashed border-[#E8C98A]/85 flex flex-col items-center justify-center shadow-[0_0_0_9999px_rgba(6,15,17,0.38)]">
-                  <div className="w-full border-t border-dotted border-[#E8C98A]/40 absolute top-[42%]" />
+                <div className="relative w-44 h-60 sm:w-48 sm:h-64 rounded-[999px] border-2 border-dashed border-[#E6C9A2]/85 flex flex-col items-center justify-center shadow-[0_0_0_9999px_rgba(20,15,12,0.42)]">
+                  <div className="w-full border-t border-dotted border-[#E6C9A2]/40 absolute top-[42%]" />
                   {!cameraActive && (
-                    <p className="text-xs text-center text-[#F4F1EC]/85 px-4 leading-relaxed">
+                    <p className="text-xs text-center text-[#F7F1E8]/85 px-4 leading-relaxed">
                       วางใบหน้าตรงให้อยู่ในกรอบวงรีนี้
                     </p>
                   )}
                 </div>
 
-                <div className="w-64 h-8 border-t-2 border-dashed border-[#E8C98A]/50 rounded-t-[100px] flex items-end justify-center">
-                  <span className="text-[11px] text-[#E8C98A]/85 bg-[#081416]/80 px-2.5 py-0.5 rounded-full">
+                <div className="w-64 h-8 border-t-2 border-dashed border-[#E6C9A2]/50 rounded-t-[100px] flex items-end justify-center">
+                  <span className="text-[11px] text-[#E6C9A2]/85 bg-[#1A1512]/85 px-2.5 py-0.5 rounded-full">
                     ให้เห็นถึงระดับช่วงไหล่
                   </span>
                 </div>
               </div>
             </div>
 
-            <p className="text-xs text-[rgba(244,241,236,0.65)] text-center max-w-md">
-              แนะนำให้หันหน้าตรงในที่แสงสว่างสม่ำเสมอ และเว้นพื้นที่ว่างเหนือศีรษะตามเส้นประ เพื่อให้ AI จำลองทรงผมได้สมจริงที่สุด
+            <p className="text-xs text-[#EFE3D3]/65 text-center max-w-md leading-relaxed">
+              แนะนำให้หันหน้าตรงในที่แสงสว่างสม่ำเสมอ และเว้นพื้นที่ว่างเหนือศีรษะตามเส้นประ เพื่อให้ AI จำลองทรงผมได้เนียนที่สุด
             </p>
 
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-3 w-full sm:w-auto">
               {!cameraActive ? (
                 <button
                   onClick={startCamera}
-                  className="btn-premium px-6 py-3 rounded-full font-semibold text-sm sm:text-base cursor-pointer"
+                  className="px-6 py-3 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] text-[#1A1410] font-bold text-xs sm:text-sm shadow-md active:scale-[0.98] transition cursor-pointer"
                 >
                   เปิดกล้องถ่ายรูป
                 </button>
               ) : (
                 <button
                   onClick={takeSnapshot}
-                  className="px-7 py-3 rounded-full bg-[#E8C98A] text-[#081416] font-bold text-sm sm:text-base hover:bg-[#f3d8a0] transition cursor-pointer"
+                  className="px-7 py-3 rounded-full bg-[#EFE3D3] text-[#1A1512] font-bold text-xs sm:text-sm hover:bg-[#E6C9A2] transition cursor-pointer"
                 >
                   กดชัตเตอร์ถ่ายรูป
                 </button>
@@ -465,7 +461,7 @@ export default function AiBarberStudio() {
 
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="px-6 py-3 rounded-full border border-[rgba(232,201,138,0.4)] text-[#E8C98A] text-sm sm:text-base font-medium hover:bg-[rgba(232,201,138,0.1)] transition cursor-pointer"
+                className="px-6 py-3 rounded-full border border-[#E6C9A2]/40 text-[#EFE3D3] hover:border-[#E6C9A2] hover:text-[#E6C9A2] text-xs sm:text-sm font-semibold transition cursor-pointer"
               >
                 อัปโหลดรูปภาพ
               </button>
@@ -483,16 +479,16 @@ export default function AiBarberStudio() {
             <img
               src={capturedImage}
               alt="รูปใบหน้าลูกค้า"
-              className="w-56 h-72 object-cover object-top rounded-2xl border-2 border-[#E8C98A] shadow-lg shrink-0"
+              className="w-52 sm:w-56 aspect-[3/4] object-cover object-top rounded-2xl border-2 border-[#E6C9A2] shadow-lg shrink-0"
             />
-            <div className="flex-1 flex flex-col items-start gap-4">
-              <p className="text-sm sm:text-base text-[rgba(244,241,236,0.8)] leading-relaxed">
-                ระบบบันทึกรูปใบหน้าของคุณเรียบร้อยแล้ว กดปุ่มด้านล่างเพื่อให้ลุง AI วิเคราะห์รูปทรงใบหน้าและคัดเลือกทรงผมสไตล์เอเชียที่เหมาะสมที่สุดให้ครับ
+            <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left gap-4">
+              <p className="text-xs sm:text-base text-[#EFE3D3]/80 leading-relaxed">
+                บันทึกรูปใบหน้าเรียบร้อยแล้ว กดปุ่มด้านล่างเพื่อให้ AI วิเคราะห์สัดส่วนโครงหน้าและคัดเลือกทรงผมสไตล์เอเชียที่เข้ากับคุณที่สุด
               </p>
               <button
                 onClick={analyzeFace}
                 disabled={analyzing}
-                className="btn-premium px-8 py-3.5 rounded-full font-semibold text-base disabled:opacity-50 cursor-pointer"
+                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] text-[#1A1410] font-bold text-xs sm:text-sm shadow-md disabled:opacity-50 cursor-pointer"
               >
                 {analyzing ? 'กำลังวิเคราะห์โครงหน้า...' : 'วิเคราะห์โครงหน้าเลย →'}
               </button>
@@ -511,34 +507,19 @@ export default function AiBarberStudio() {
 
       {/* สเต็ปที่ 2: ผลการวิเคราะห์โครงหน้า + การ์ดทรงผมที่แนะนำ */}
       {analysisData && (
-        <section className="rounded-[24px] border border-[rgba(232,201,138,0.35)] bg-[rgba(255,255,255,0.04)] backdrop-blur-md p-6 sm:p-8 flex flex-col gap-6">
+        <section className="rounded-[24px] border border-[#E6C9A2]/25 bg-[#211A16]/90 backdrop-blur-md p-5 sm:p-8 flex flex-col gap-6 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
             <div>
-              <span className="text-xs font-semibold tracking-[0.18em] uppercase text-[#E8C98A]">
-                STEP 02 · FACE SHAPE & RECOMMENDED STYLES
+              <span className="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E6C9A2]">
+                STEP 02 · FACE SHAPE &amp; RECOMMENDED STYLES
               </span>
-              <div className="mt-2 flex flex-wrap items-baseline gap-3">
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#F4F1EC]">
-                  โครงหน้าของคุณคือ: <span className="text-[#E8C98A]">{analysisData.faceShape}</span>
-                </h2>
-              </div>
-              <p className="text-sm sm:text-base text-[rgba(244,241,236,0.75)] mt-2 leading-relaxed">
+              <h2 className="mt-1.5 text-xl sm:text-3xl font-bold text-[#F7F1E8]">
+                โครงหน้าของคุณคือ:{' '}
+                <span className="text-[#E6C9A2]">{analysisData.faceShape}</span>
+              </h2>
+              <p className="text-xs sm:text-base text-[#EFE3D3]/75 mt-2 leading-relaxed">
                 {analysisData.faceDescription}
               </p>
-            </div>
-
-            <div className="shrink-0 flex flex-col items-start sm:items-end gap-1.5">
-              <div
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
-                  isQuotaReached
-                    ? 'bg-red-950/60 border-red-500/40 text-red-200'
-                    : 'bg-[#E8C98A]/10 border-[#E8C98A]/40 text-[#E8C98A]'
-                }`}
-              >
-                {isQuotaReached
-                  ? `ใช้สิทธิ์ครบ ${MAX_GEN_LIMIT} รูปแล้ว`
-                  : `เหลือสิทธิ์สร้างภาพอีก ${remainingQuota} / ${MAX_GEN_LIMIT} รูป`}
-              </div>
             </div>
           </div>
 
@@ -549,7 +530,7 @@ export default function AiBarberStudio() {
               </span>
               <Link
                 href="/book"
-                className="shrink-0 px-5 py-2 rounded-full bg-[#E8C98A] text-[#081416] text-xs font-bold hover:bg-[#f3d8a0] transition text-center"
+                className="shrink-0 px-5 py-2 rounded-full bg-[#EFE3D3] text-[#1A1512] text-xs font-bold hover:bg-[#E6C9A2] transition text-center"
               >
                 จองคิวตัดผม →
               </Link>
@@ -564,13 +545,19 @@ export default function AiBarberStudio() {
               return (
                 <div
                   key={idx}
-                  className="rounded-2xl border border-[rgba(232,201,138,0.22)] bg-[#081416]/80 p-5 flex flex-col justify-between gap-4"
+                  className="rounded-2xl border border-[#E6C9A2]/20 bg-[#261E19] p-5 flex flex-col justify-between gap-4 shadow-md"
                 >
                   <div>
-                    <span className="text-xs font-serif text-[#E8C98A]">ทรงแนะนำที่ {idx + 1}</span>
-                    <h3 className="text-lg font-bold text-[#F4F1EC] mt-1">{style.name}</h3>
-                    <p className="text-xs text-[#E8C98A]/80 mb-2">{style.englishName}</p>
-                    <p className="text-sm text-[rgba(244,241,236,0.7)] leading-relaxed">
+                    <span className="font-mono text-[11px] text-[#E6C9A2]">
+                      ทรงแนะนำที่ 0{idx + 1}
+                    </span>
+                    <h3 className="text-lg font-bold text-[#F7F1E8] mt-1">
+                      {style.name}
+                    </h3>
+                    <p className="text-xs text-[#E6C9A2]/80 mb-2">
+                      {style.englishName}
+                    </p>
+                    <p className="text-xs sm:text-sm text-[#EFE3D3]/70 leading-relaxed">
                       {style.reason}
                     </p>
                   </div>
@@ -578,13 +565,13 @@ export default function AiBarberStudio() {
                   <button
                     onClick={() => generateHairstyleImage(style)}
                     disabled={isButtonDisabled}
-                    className="w-full py-2.5 px-4 rounded-full bg-[rgba(232,201,138,0.15)] border border-[#E8C98A] text-[#E8C98A] font-semibold text-sm hover:bg-[#E8C98A] hover:text-[#081416] transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full py-2.5 px-4 rounded-full bg-[#EFE3D3] hover:bg-[#E6C9A2] text-[#1A1512] font-bold text-xs sm:text-sm transition disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shadow"
                   >
                     {isGeneratingThis
-                      ? 'กำลัง Generate ภาพ...'
+                      ? 'กำลังสร้างภาพ...'
                       : isQuotaReached
                         ? 'ใช้สิทธิ์ครบ 2 รูปแล้ว'
-                        : 'Generate รูปทรงนี้'}
+                        : 'ลองทรงนี้ (Generate)'}
                   </button>
                 </div>
               );
@@ -593,63 +580,66 @@ export default function AiBarberStudio() {
         </section>
       )}
 
-      {/* สเต็ปที่ 3: แสดงภาพผลลัพธ์ที่ Generate ออกมาจากรูปเดิม หรือแจ้งสาเหตุบนหน้าจอ */}
+      {/* สเต็ปที่ 3: แสดงภาพผลลัพธ์ */}
       {(generatingStyle || generatedImage || genError) && (
-        <section className="rounded-[24px] border border-[#E8C98A]/50 bg-[#071214] p-6 sm:p-8 flex flex-col items-center text-center gap-6">
+        <section className="rounded-[24px] border border-[#E6C9A2]/40 bg-[#1E1713] p-5 sm:p-8 flex flex-col items-center text-center gap-6 shadow-2xl">
           <div>
-            <span className="text-xs font-semibold tracking-[0.18em] uppercase text-[#E8C98A]">
+            <span className="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E6C9A2]">
               AI HAIRSTYLE PREVIEW
             </span>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#F4F1EC] mt-1">
-              ภาพจำลองทรง: <span className="text-[#E8C98A]">{selectedStyleName}</span>
+            <h2 className="text-lg sm:text-2xl font-bold text-[#F7F1E8] mt-1">
+              ภาพจำลองทรง:{' '}
+              <span className="text-[#E6C9A2]">{selectedStyleName}</span>
             </h2>
           </div>
 
           {generatingStyle ? (
             <div className="py-12 flex flex-col items-center gap-3">
-              <div className="w-10 h-10 border-4 border-[#E8C98A] border-t-transparent rounded-full animate-spin" />
-              <p className="text-sm text-[#E8C98A]">
-                กำลังดึงรูปใบหน้าเดิมของคุณมาตัดทรง {generatingStyle} รอสักครู่ครับ...
+              <div className="w-10 h-10 border-4 border-[#E6C9A2] border-t-transparent rounded-full animate-spin" />
+              <p className="text-xs sm:text-sm text-[#E6C9A2]">
+                กำลังจำลองทรง {generatingStyle} บนใบหน้าเดิมของคุณ รอสักครู่ครับ...
               </p>
             </div>
           ) : genError ? (
-            <div className="p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-sm max-w-lg">
+            <div className="p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs sm:text-sm max-w-lg">
               <p className="font-semibold mb-1">ไม่สามารถสร้างภาพได้:</p>
               <p className="break-words">{genError}</p>
             </div>
           ) : (
             generatedImage && (
               <div className="flex flex-col items-center gap-6 w-full">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl w-full">
                   <div className="flex flex-col items-center gap-2">
-                    <span className="text-xs text-[rgba(244,241,236,0.6)]">รูปต้นฉบับ</span>
+                    <span className="text-xs text-[#EFE3D3]/65">รูปต้นฉบับ</span>
                     <img
                       src={capturedImage!}
                       alt="Original"
-                      className="w-full aspect-[3/4] object-cover object-top rounded-2xl border border-white/15"
+                      className="w-full aspect-[3/4] object-cover object-top rounded-2xl border border-[#E6C9A2]/20"
                     />
                   </div>
                   <div className="flex flex-col items-center gap-2">
-                    <span className="text-xs text-[#E8C98A] font-semibold">ทรงใหม่ที่ Generate</span>
+                    <span className="text-xs text-[#E6C9A2] font-semibold">
+                      ทรงใหม่ที่จำลอง
+                    </span>
                     <img
                       src={generatedImage}
                       alt={selectedStyleName}
-                      className="w-full aspect-[3/4] object-cover object-top rounded-2xl border-2 border-[#E8C98A] shadow-xl"
+                      className="w-full aspect-[3/4] object-cover object-top rounded-2xl border-2 border-[#E6C9A2] shadow-xl"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-wrap justify-center gap-4 pt-2">
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
                   <a
                     href={generatedImage}
-                    download={`veera-barber-${selectedStyleName}.png`}
-                    className="px-6 py-3 rounded-full border border-[#E8C98A] text-[#E8C98A] text-sm font-semibold hover:bg-[rgba(232,201,138,0.1)] transition"
+                    download={`veera-barber-${selectedStyleName}.jpg`}
+                    className="px-6 py-3 rounded-full border border-[#E6C9A2]/40 text-[#EFE3D3] hover:border-[#E6C9A2] hover:text-[#E6C9A2] text-xs sm:text-sm font-semibold transition"
                   >
                     บันทึกรูปภาพนี้
                   </a>
                   <Link
                     href="/book"
-                    className="btn-premium px-8 py-3 rounded-full text-sm font-semibold"
+                    className="px-8 py-3 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] text-[#1A1410] text-xs sm:text-sm font-bold shadow-md"
                   >
                     ถูกใจทรงนี้ · จองคิวตัดเลย →
                   </Link>
