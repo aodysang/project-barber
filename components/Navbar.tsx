@@ -77,25 +77,43 @@ export default function Navbar() {
         {/* Bottom Warm Luxury Action Buttons */}
         <div className="space-y-4">
           <div className="space-y-2.5">
+            {/* Dark Pill Button with Gold Border & Single Sparkle */}
             <Link
               href="/try"
-              className="group relative w-full flex items-center justify-between py-3 px-4 rounded-xl border border-[#8C6842]/35 bg-[#E6D5C1]/70 hover:bg-[#DEC8AE] text-[#261E18] text-xs font-semibold transition-all duration-300"
+              className="group relative w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full border border-[#C9A679] bg-[#1E1712] hover:bg-[#140F0B] text-[#E6C9A2] text-[13px] font-semibold tracking-wide shadow-[0_6px_18px_rgba(30,23,18,0.22)] active:scale-[0.98] transition-all duration-300"
             >
-              <span className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#9E764C]" />
-                <span>ลองทรงผมด้วย AI</span>
-              </span>
-              <span className="text-[#8C6842] text-sm leading-none transition-transform duration-200 group-hover:translate-x-0.5">
-                ✦
-              </span>
+              <span>AI ลองทรง</span>
+              <svg
+                className="w-4 h-4 text-[#E6C9A2] shrink-0 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M10 2L12.1 7.9L18 10L12.1 12.1L10 18L7.9 12.1L2 10L7.9 7.9L10 2ZM19 14L20.1 16.9L23 18L20.1 19.1L19 22L17.9 19.1L15 18L17.9 16.9L19 14Z" />
+              </svg>
             </Link>
 
+            {/* Champagne Gold Gradient Primary Booking Button */}
             <Link
               href="/book"
-              className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#241C16] hover:bg-[#17120E] text-[#F5EBDD] font-bold text-xs tracking-[0.12em] uppercase shadow-md active:scale-[0.98] transition-all duration-300"
+              className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] hover:from-[#ECD3B0] hover:to-[#CFA672] text-[#1A1410] font-bold text-[13px] tracking-[0.06em] border border-[#8C6842]/45 ring-1 ring-inset ring-white/45 shadow-[0_8px_20px_rgba(140,104,66,0.28)] active:scale-[0.98] transition-all duration-300"
             >
+              <svg
+                className="w-4 h-4 text-[#3A2818] shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
+              </svg>
               <span>จองคิวตัดผมทันที</span>
-              <span className="transition-transform duration-200 group-hover:translate-x-1 text-[#E6C9A2]">
+              <span className="transition-transform duration-200 group-hover:translate-x-1 font-extrabold">
                 →
               </span>
             </Link>
@@ -179,14 +197,22 @@ export default function Navbar() {
                 <Link
                   href="/try"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-[#8C6842]/40 bg-[#E6D5C1] text-[#261E18] text-sm font-semibold"
+                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-full border border-[#C9A679] bg-[#1E1712] text-[#E6C9A2] text-sm font-semibold shadow-md"
                 >
-                  <span>✦ ลองทรงผมด้วย AI</span>
+                  <span>AI ลองทรง</span>
+                  <svg
+                    className="w-4 h-4 text-[#E6C9A2] shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M10 2L12.1 7.9L18 10L12.1 12.1L10 18L7.9 12.1L2 10L7.9 7.9L10 2ZM19 14L20.1 16.9L23 18L20.1 19.1L19 22L17.9 19.1L15 18L17.9 16.9L19 14Z" />
+                  </svg>
                 </Link>
                 <Link
                   href="/book"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#241C16] text-[#F5EBDD] text-sm font-bold"
+                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] text-[#1A1410] border border-[#8C6842]/45 ring-1 ring-inset ring-white/45 text-sm font-bold shadow-md"
                 >
                   <span>จองคิวตัดผมทันที →</span>
                 </Link>
@@ -206,15 +232,22 @@ export default function Navbar() {
         <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#1A1512]/95 backdrop-blur-md border-t border-[#E6C9A2]/20 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-3 shadow-[0_-10px_28px_rgba(0,0,0,0.6)]">
           <Link
             href="/try"
-            className="flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl border border-[#E6C9A2]/45 bg-[#2A221C] text-[#F5EBDD] active:scale-95 transition-transform text-xs sm:text-sm font-semibold"
+            className="flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-full border border-[#C9A679] bg-[#1E1712] text-[#E6C9A2] active:scale-95 transition-transform text-xs sm:text-sm font-semibold"
           >
-            <span className="w-2 h-2 rounded-full bg-[#E6C9A2] shrink-0" />
-            <span className="truncate">ลองทรงผมด้วย AI</span>
+            <span>AI ลองทรง</span>
+            <svg
+              className="w-3.5 h-3.5 text-[#E6C9A2] shrink-0"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M10 2L12.1 7.9L18 10L12.1 12.1L10 18L7.9 12.1L2 10L7.9 7.9L10 2ZM19 14L20.1 16.9L23 18L20.1 19.1L19 22L17.9 19.1L15 18L17.9 16.9L19 14Z" />
+            </svg>
           </Link>
 
           <Link
             href="/book"
-            className="flex-[1.35] flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-[#E6C9A2] text-[#1A1512] font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-transform"
+            className="flex-[1.35] flex items-center justify-center gap-1.5 py-3 px-4 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] text-[#1A1410] border border-[#8C6842]/45 ring-1 ring-inset ring-white/45 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-transform"
           >
             <span>จองคิวตัดผม</span>
             <span>→</span>
