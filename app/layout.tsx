@@ -53,7 +53,7 @@ export default function RootLayout({
       lang="th"
       className={`${promptFont.variable} ${jetbrainsMono.variable} ${ibmThaiLooped.variable} ${cormorantGaramond.variable} h-full antialiased scroll-smooth`}
     >
-      <body className="min-h-full flex flex-col bg-[#1A1A1A] text-white selection:bg-[#C4A470] selection:text-white font-sans overflow-x-hidden">
+      <body className="min-h-full flex flex-col bg-[#1A1512] text-[#F7F1E8] selection:bg-[#E6C9A2] selection:text-[#1A1512] font-sans overflow-x-hidden">
         <Navbar />
         <div className="lg:pl-[260px] pb-16 lg:pb-0 flex-1 flex flex-col min-w-0">
           <main className="flex-1">{children}</main>
