@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { shop } from "@/data/shop";
@@ -18,9 +18,21 @@ const navLinks = [
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeHash, setActiveHash] = useState<string>("hero");
+  const isManualScrollingRef = useRef(false);
+  const scrollLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
   const router = useRouter();
   const isBookingPage = pathname === "/book" || pathname === "/booking";
+
+  const lockManualScroll = (durationMs = 700) => {
+    isManualScrollingRef.current = true;
+    if (scrollLockTimerRef.current) {
+      clearTimeout(scrollLockTimerRef.current);
+    }
+    scrollLockTimerRef.current = setTimeout(() => {
+      isManualScrollingRef.current = false;
+    }, durationMs);
+  };
 
   useEffect(() => {
     if (pathname !== "/") return;
@@ -28,14 +40,15 @@ export default function Navbar() {
     const sectionIds = ["hero", "services", "barbers", "standards", "about", "contact"];
 
     const handleScroll = () => {
-      if (window.scrollY < 120) {
+      if (isManualScrollingRef.current) return;
+
+      if (window.scrollY < 100) {
         setActiveHash("hero");
         return;
       }
 
-      // เช็กว่าเลื่อนไปจนเกือบสุดหน้าหรือยัง เพื่อให้ไฮไลต์ "ติดต่อเรา" ได้แม่นยำ
       const nearBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60;
       if (nearBottom) {
         setActiveHash("contact");
         return;
@@ -45,8 +58,7 @@ export default function Navbar() {
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (!el) continue;
-        const top = el.getBoundingClientRect().top;
-        if (top <= 160) {
+        if (el.getBoundingClientRect().top <= 140) {
           current = id;
         }
       }
@@ -55,18 +67,22 @@ export default function Navbar() {
 
     if (window.location.hash) {
       const targetId = window.location.hash.replace("#", "");
-      setTimeout(() => {
-        const targetEl = document.getElementById(targetId);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: "smooth" });
-          setActiveHash(targetId);
-        }
-      }, 120);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        lockManualScroll(750);
+        setActiveHash(targetId);
+        const topOffset = window.innerWidth < 1024 ? 64 : 0;
+        const y = targetEl.getBoundingClientRect().top + window.scrollY - topOffset;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
     }
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (scrollLockTimerRef.current) clearTimeout(scrollLockTimerRef.current);
+    };
   }, [pathname]);
 
   const handleNavClick = (
@@ -80,17 +96,18 @@ export default function Navbar() {
     if (pathname === "/") {
       e.preventDefault();
       setActiveHash(link.sectionId);
+      lockManualScroll(750);
 
       if (link.sectionId === "hero") {
         window.scrollTo({ top: 0, behavior: "smooth" });
-        window.history.replaceState(null, "", window.location.pathname);
         return;
       }
 
       const targetEl = document.getElementById(link.sectionId);
       if (targetEl) {
-        targetEl.scrollIntoView({ behavior: "smooth" });
-        window.history.replaceState(null, "", `#${link.sectionId}`);
+        const topOffset = window.innerWidth < 1024 ? 64 : 0;
+        const y = targetEl.getBoundingClientRect().top + window.scrollY - topOffset;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       }
     } else {
       e.preventDefault();
@@ -122,7 +139,7 @@ export default function Navbar() {
               <img
                 src="/project-barber/hairstyles/logo.png"
                 alt="Veera Barber Logo"
-                className="w-10 h-10 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
+                className="w-10 h-10 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
               />
               <div>
                 <span className="block font-serif text-xl font-bold tracking-[0.18em] text-[#1E1712] uppercase leading-none">
@@ -145,7 +162,7 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link)}
-                  className={`group flex items-center justify-between py-2.5 px-3.5 rounded-xl text-[14px] transition-all ${
+                  className={`group flex items-center justify-between py-2.5 px-3.5 rounded-xl text-[14px] transition-colors duration-150 ${
                     isActive
                       ? "text-[#1E1712] font-semibold bg-gradient-to-r from-[#D8B78E]/75 to-[#E5C9A6]/40 shadow-xs"
                       : "text-[#544437] hover:text-[#1E1712] hover:bg-[#261E18]/[0.05]"
@@ -153,7 +170,7 @@ export default function Navbar() {
                 >
                   <span>{link.label}</span>
                   <span
-                    className={`w-1.5 h-1.5 rounded-full transition-opacity ${
+                    className={`w-1.5 h-1.5 rounded-full transition-opacity duration-150 ${
                       isActive
                         ? "bg-[#8C6842] opacity-100"
                         : "bg-[#8C6842] opacity-0 group-hover:opacity-60"
@@ -171,11 +188,11 @@ export default function Navbar() {
             {/* Dark Pill Button with Gold Border & Single Sparkle */}
             <Link
               href="/try"
-              className="group relative w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full border border-[#C9A679] bg-[#1E1712] hover:bg-[#140F0B] text-[#E6C9A2] text-[13px] font-semibold tracking-wide shadow-[0_6px_18px_rgba(30,23,18,0.22)] active:scale-[0.98] transition-all duration-300"
+              className="group relative w-full flex items-center justify-center gap-2 py-3 px-5 rounded-full border border-[#C9A679] bg-[#1E1712] hover:bg-[#140F0B] text-[#E6C9A2] text-[13px] font-semibold tracking-wide shadow-[0_6px_18px_rgba(30,23,18,0.22)] active:scale-[0.98] transition-colors duration-150"
             >
               <span>AI ลองทรง</span>
               <svg
-                className="w-4 h-4 text-[#E6C9A2] shrink-0 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
+                className="w-4 h-4 text-[#E6C9A2] shrink-0 transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110"
                 viewBox="0 0 24 24"
                 fill="currentColor"
                 aria-hidden="true"
@@ -187,7 +204,7 @@ export default function Navbar() {
             {/* Champagne Gold Gradient Primary Booking Button */}
             <Link
               href="/book"
-              className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] hover:from-[#ECD3B0] hover:to-[#CFA672] text-[#1A1410] font-bold text-[13px] tracking-[0.06em] border border-[#8C6842]/45 ring-1 ring-inset ring-white/45 shadow-[0_8px_20px_rgba(140,104,66,0.28)] active:scale-[0.98] transition-all duration-300"
+              className="group relative overflow-hidden w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] hover:from-[#ECD3B0] hover:to-[#CFA672] text-[#1A1410] font-bold text-[13px] tracking-[0.06em] border border-[#8C6842]/45 ring-1 ring-inset ring-white/45 shadow-[0_8px_20px_rgba(140,104,66,0.28)] active:scale-[0.98] transition-colors duration-150"
             >
               <svg
                 className="w-4 h-4 text-[#3A2818] shrink-0"
@@ -204,7 +221,7 @@ export default function Navbar() {
                 />
               </svg>
               <span>จองคิวตัดผมทันที</span>
-              <span className="transition-transform duration-200 group-hover:translate-x-1 font-extrabold">
+              <span className="transition-transform duration-150 group-hover:translate-x-1 font-extrabold">
                 →
               </span>
             </Link>
@@ -250,7 +267,7 @@ export default function Navbar() {
           </a>
           <button
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="p-2.5 rounded-lg text-[#1E1712] bg-[#261E18]/10 active:scale-95 transition-transform"
+            className="p-2.5 rounded-lg text-[#1E1712] bg-[#261E18]/10 active:scale-95 transition-transform duration-150"
             aria-label="เปิดเมนู"
             aria-expanded={mobileMenuOpen}
           >
@@ -281,7 +298,7 @@ export default function Navbar() {
                     key={link.href}
                     href={link.href}
                     onClick={(e) => handleNavClick(e, link)}
-                    className={`py-3.5 px-4 rounded-xl text-base font-medium flex items-center justify-between transition-colors ${
+                    className={`py-3.5 px-4 rounded-xl text-base font-medium flex items-center justify-between transition-colors duration-150 ${
                       isActive
                         ? "text-[#1E1712] font-semibold bg-gradient-to-r from-[#D8B78E]/75 to-[#E5C9A6]/40"
                         : "text-[#261E18] hover:bg-[#261E18]/[0.06]"
@@ -332,7 +349,7 @@ export default function Navbar() {
         <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#1A1512]/95 backdrop-blur-md border-t border-[#E6C9A2]/20 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-3 shadow-[0_-10px_28px_rgba(0,0,0,0.6)]">
           <Link
             href="/try"
-            className="flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-full border border-[#C9A679] bg-[#1E1712] text-[#E6C9A2] active:scale-95 transition-transform text-xs sm:text-sm font-semibold"
+            className="flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-full border border-[#C9A679] bg-[#1E1712] text-[#E6C9A2] active:scale-95 transition-transform duration-150 text-xs sm:text-sm font-semibold"
           >
             <span>AI ลองทรง</span>
             <svg
@@ -347,7 +364,7 @@ export default function Navbar() {
 
           <Link
             href="/book"
-            className="flex-[1.35] flex items-center justify-center gap-1.5 py-3 px-4 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] text-[#1A1410] border border-[#8C6842]/45 ring-1 ring-inset ring-white/45 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-transform"
+            className="flex-[1.35] flex items-center justify-center gap-1.5 py-3 px-4 rounded-full bg-gradient-to-r from-[#E6C9A2] via-[#D8B586] to-[#C69C67] text-[#1A1410] border border-[#8C6842]/45 ring-1 ring-inset ring-white/45 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-transform duration-150"
           >
             <span>จองคิวตัดผม</span>
             <span>→</span>
