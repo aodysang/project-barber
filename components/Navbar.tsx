@@ -22,24 +22,37 @@ export default function Navbar() {
   const router = useRouter();
   const isBookingPage = pathname === "/book" || pathname === "/booking";
 
-  // ตรวจจับตำแหน่ง Scroll เมื่ออยู่หน้าแรก เพื่อไฮไลต์เมนูให้ตรงกับ Section ที่กำลังดูอยู่
   useEffect(() => {
     if (pathname !== "/") return;
 
     const sectionIds = ["hero", "services", "barbers", "standards", "about", "contact"];
+
     const handleScroll = () => {
-      const scrollPos = window.scrollY + 180;
+      if (window.scrollY < 120) {
+        setActiveHash("hero");
+        return;
+      }
+
+      // เช็กว่าเลื่อนไปจนเกือบสุดหน้าหรือยัง เพื่อให้ไฮไลต์ "ติดต่อเรา" ได้แม่นยำ
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+      if (nearBottom) {
+        setActiveHash("contact");
+        return;
+      }
+
       let current = "hero";
       for (const id of sectionIds) {
         const el = document.getElementById(id);
-        if (el && el.offsetTop <= scrollPos) {
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        if (top <= 160) {
           current = id;
         }
       }
       setActiveHash(current);
     };
 
-    // เลื่อนไปยัง hash ทันทีหากเปิดมาจากหน้าอื่น (เช่น /try -> /#services)
     if (window.location.hash) {
       const targetId = window.location.hash.replace("#", "");
       setTimeout(() => {
@@ -62,10 +75,8 @@ export default function Navbar() {
   ) => {
     setMobileMenuOpen(false);
 
-    // ถ้าเป็นลิงก์ไปหน้าอื่น (เช่น /try) ให้ Link ทำงานตามปกติ
     if (!link.sectionId) return;
 
-    // ถ้าอยู่หน้าหลัก (/) อยู่แล้ว ให้เลื่อนแบบ Smooth Scroll ทันที
     if (pathname === "/") {
       e.preventDefault();
       setActiveHash(link.sectionId);
@@ -82,7 +93,6 @@ export default function Navbar() {
         window.history.replaceState(null, "", `#${link.sectionId}`);
       }
     } else {
-      // ถ้าอยู่หน้าอื่น (เช่น /try, /book) ให้ย้ายกลับหน้าหลักพร้อม hash
       e.preventDefault();
       router.push(link.href);
     }
