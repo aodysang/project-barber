@@ -945,16 +945,16 @@ export default function Home() {
         </div>
       </section>
 
-{/* ==================== 7. ABOUT & CONTACT SECTION ==================== */}
+      {/* ==================== 7. ABOUT SECTION ==================== */}
       <section
         id="about"
         className="relative z-10 px-4 sm:px-10 lg:px-12 py-14 sm:py-20 bg-[#1A1512]/90 scroll-mt-14 lg:scroll-mt-0"
       >
         <div
           id="contact"
-          className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start scroll-mt-14 lg:scroll-mt-0"
+          className="max-w-6xl mx-auto scroll-mt-14 lg:scroll-mt-0"
         >
-          <div className="lg:col-span-7">
+          <div>
             <div className="flex items-center gap-3">
               <span className="w-8 h-px bg-[#E6C9A2]" />
               <p className="text-[11px] sm:text-xs tracking-[0.25em] uppercase text-[#E6C9A2] font-medium">
@@ -975,74 +975,6 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div className="lg:col-span-5 p-6 sm:p-7 rounded-2xl bg-[#1A120E] border border-[#E6C9A2]/20 shadow-xl space-y-5">
-            <div>
-              <p className="text-[11px] sm:text-xs tracking-[0.25em] uppercase text-[#E6C9A2] font-medium">
-                VISIT US
-              </p>
-              <h3 className="mt-1.5 text-xl sm:text-2xl font-serif font-semibold text-[#F7F1E8]">
-                ติดต่อ &amp; เวลาทำการ
-              </h3>
-            </div>
-
-            <p className="text-xs sm:text-sm text-[#EFE3D3]/80 leading-relaxed">
-              {shop.address}
-            </p>
-
-            <a
-              href={`tel:${shop.phone.replace(/-/g, "")}`}
-              className="flex items-center gap-2.5 text-lg sm:text-xl font-mono font-bold text-[#F7F1E8] hover:text-[#E6C9A2] transition-colors"
-            >
-              <svg
-                className="w-5 h-5 text-[#9A7A56] shrink-0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"
-                />
-              </svg>
-              <span>{shop.phone}</span>
-            </a>
-
-            <div className="pt-4 border-t border-[#E6C9A2]/15 space-y-2 text-xs sm:text-sm">
-              {shop.openHours.map((oh, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between gap-4 text-[#EFE3D3]/85"
-                >
-                  <span>{oh.day}</span>
-                  <span className="font-mono font-semibold text-[#E6C9A2]">
-                    {oh.time}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-1">
-              <a
-                href={
-                  shop.mapUrl ||
-                  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                    shop.address ||
-                      "ซอยแจ้งวัฒนะ-ปากเกร็ด 28 ต.บางตลาด อ.ปากเกร็ด จ.นนทบุรี 11120"
-                  )}`
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 px-4 rounded-xl border border-[#E6C9A2]/30 bg-[#241D18] hover:bg-[#EFE3D3] hover:text-[#1A1512] text-[#F7F1E8] text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2"
-              >
-                <span>เปิด Google Maps</span>
-                <span>↗</span>
-              </a>
-            </div>
           </div>
         </div>
       </section>
