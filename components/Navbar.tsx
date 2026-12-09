@@ -7,7 +7,6 @@ import { shop } from "@/data/shop";
 
 const navLinks = [
   { label: "หน้าแรก", href: "/", sectionId: "hero" },
-  { label: "ลองทรงผม", href: "/try" },
   { label: "บริการและราคา", href: "/#services", sectionId: "services" },
   { label: "ทีมช่างของเรา", href: "/#barbers", sectionId: "barbers" },
   { label: "มาตรฐานร้าน", href: "/#standards", sectionId: "standards" },
