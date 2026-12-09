@@ -1,31 +1,113 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { shop } from "@/data/shop";
 
 const navLinks = [
-  { label: "หน้าแรก", href: "/" },
+  { label: "หน้าแรก", href: "/", sectionId: "hero" },
   { label: "ลองทรงผม", href: "/try" },
-  { label: "บริการและราคา", href: "/#services" },
-  { label: "ทีมช่างของเรา", href: "/#barbers" },
-  { label: "มาตรฐานร้าน", href: "/#standards" },
-  { label: "เกี่ยวกับเรา", href: "/#about" },
-  { label: "ติดต่อเรา", href: "/#contact" },
+  { label: "บริการและราคา", href: "/#services", sectionId: "services" },
+  { label: "ทีมช่างของเรา", href: "/#barbers", sectionId: "barbers" },
+  { label: "มาตรฐานร้าน", href: "/#standards", sectionId: "standards" },
+  { label: "เกี่ยวกับเรา", href: "/#about", sectionId: "about" },
+  { label: "ติดต่อเรา", href: "/#contact", sectionId: "contact" },
 ];
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState<string>("hero");
   const pathname = usePathname();
+  const router = useRouter();
   const isBookingPage = pathname === "/book" || pathname === "/booking";
+
+  // ตรวจจับตำแหน่ง Scroll เมื่ออยู่หน้าแรก เพื่อไฮไลต์เมนูให้ตรงกับ Section ที่กำลังดูอยู่
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    const sectionIds = ["hero", "services", "barbers", "standards", "about", "contact"];
+    const handleScroll = () => {
+      const scrollPos = window.scrollY + 180;
+      let current = "hero";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = id;
+        }
+      }
+      setActiveHash(current);
+    };
+
+    // เลื่อนไปยัง hash ทันทีหากเปิดมาจากหน้าอื่น (เช่น /try -> /#services)
+    if (window.location.hash) {
+      const targetId = window.location.hash.replace("#", "");
+      setTimeout(() => {
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: "smooth" });
+          setActiveHash(targetId);
+        }
+      }, 120);
+    }
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [pathname]);
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    link: { label: string; href: string; sectionId?: string }
+  ) => {
+    setMobileMenuOpen(false);
+
+    // ถ้าเป็นลิงก์ไปหน้าอื่น (เช่น /try) ให้ Link ทำงานตามปกติ
+    if (!link.sectionId) return;
+
+    // ถ้าอยู่หน้าหลัก (/) อยู่แล้ว ให้เลื่อนแบบ Smooth Scroll ทันที
+    if (pathname === "/") {
+      e.preventDefault();
+      setActiveHash(link.sectionId);
+
+      if (link.sectionId === "hero") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.history.replaceState(null, "", window.location.pathname);
+        return;
+      }
+
+      const targetEl = document.getElementById(link.sectionId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth" });
+        window.history.replaceState(null, "", `#${link.sectionId}`);
+      }
+    } else {
+      // ถ้าอยู่หน้าอื่น (เช่น /try, /book) ให้ย้ายกลับหน้าหลักพร้อม hash
+      e.preventDefault();
+      router.push(link.href);
+    }
+  };
+
+  const isLinkActive = (link: { href: string; sectionId?: string }) => {
+    if (!link.sectionId) {
+      return pathname === link.href;
+    }
+    if (pathname !== "/") return false;
+    return activeHash === link.sectionId;
+  };
 
   return (
     <>
       {/* ================= DESKTOP LEFT SIDEBAR (Light Cream #EFE3D3) ================= */}
       <aside className="hidden lg:flex fixed top-0 left-0 bottom-0 w-[260px] bg-[#EFE3D3] border-r border-[#261E18]/10 z-50 flex-col justify-between px-6 py-8 select-none text-[#261E18]">
         <div>
-          <Link href="/" className="group block px-2">
+          <Link
+            href="/"
+            onClick={(e) =>
+              handleNavClick(e, { label: "หน้าแรก", href: "/", sectionId: "hero" })
+            }
+            className="group block px-2"
+          >
             <div className="flex items-center gap-3">
               <img
                 src="/project-barber/hairstyles/logo.png"
@@ -47,13 +129,12 @@ export default function Navbar() {
 
           <nav className="flex flex-col space-y-1.5">
             {navLinks.map((link) => {
-              const isActive =
-                pathname === link.href ||
-                (link.href === "/" && pathname === "/");
+              const isActive = isLinkActive(link);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
+                  onClick={(e) => handleNavClick(e, link)}
                   className={`group flex items-center justify-between py-2.5 px-3.5 rounded-xl text-[14px] transition-all ${
                     isActive
                       ? "text-[#1E1712] font-semibold bg-gradient-to-r from-[#D8B78E]/75 to-[#E5C9A6]/40 shadow-xs"
@@ -130,7 +211,9 @@ export default function Navbar() {
       <header className="lg:hidden sticky top-0 z-50 bg-[#EFE3D3]/95 backdrop-blur-md border-b border-[#261E18]/10 px-4 h-16 flex items-center justify-between text-[#261E18]">
         <Link
           href="/"
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={(e) =>
+            handleNavClick(e, { label: "หน้าแรก", href: "/", sectionId: "hero" })
+          }
           className="flex items-center gap-3 min-w-0"
         >
           <img
@@ -181,17 +264,24 @@ export default function Navbar() {
               className="fixed inset-0 top-16 bg-black/70 backdrop-blur-sm z-40"
             />
             <div className="absolute top-16 left-0 right-0 z-50 bg-[#EFE3D3] border-b border-[#261E18]/15 px-5 py-5 shadow-2xl flex flex-col gap-1.5 max-h-[calc(100svh-4rem)] overflow-y-auto text-[#261E18]">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="py-3.5 px-4 rounded-xl text-base font-medium text-[#261E18] hover:bg-[#261E18]/[0.06] flex items-center justify-between"
-                >
-                  <span>{link.label}</span>
-                  <span className="text-[#8C6842] text-sm">→</span>
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = isLinkActive(link);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={(e) => handleNavClick(e, link)}
+                    className={`py-3.5 px-4 rounded-xl text-base font-medium flex items-center justify-between transition-colors ${
+                      isActive
+                        ? "text-[#1E1712] font-semibold bg-gradient-to-r from-[#D8B78E]/75 to-[#E5C9A6]/40"
+                        : "text-[#261E18] hover:bg-[#261E18]/[0.06]"
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    <span className="text-[#8C6842] text-sm">→</span>
+                  </Link>
+                );
+              })}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 mt-2 border-t border-[#261E18]/10">
                 <Link
